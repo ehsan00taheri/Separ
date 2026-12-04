@@ -7,7 +7,8 @@ import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
   return {
-    plugins: [
+      base: '/Separ/',
+      plugins: [
       react(),
       tailwindcss(),
       VitePWA({
