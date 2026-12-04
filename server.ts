@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import crypto from 'node:crypto';
 import dns from 'node:dns/promises';
 import http from 'node:http';
@@ -12,7 +13,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT || 3000);
-const IS_PROD = process.env.NODE_ENV === 'production';
+const IS_PROD = process.env.NODE_ENV === 'production' || process.argv.includes('--prod');
 
 function isPrivateOrReservedIp(ip: string): boolean {
   if (net.isIPv4(ip)) {
@@ -956,6 +957,27 @@ sudo "$BIN" run -c "$CFG"
   });
 
   if (!IS_PROD) {
+    app.get('/manifest.webmanifest', (_req, res) => {
+      res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+      res.json({
+        id: '/',
+        name: 'سپر نت — فیلترشکن هوشمند و امن',
+        short_name: 'سپر نت',
+        description:
+          'فیلترشکن پرسرعت با دریافت خودکار کانفیگ، اتصال هوشمند به سرورهای خلوت، کیل‌سوئیچ و مدیریت مصرف باتری',
+        theme_color: '#0B0F14',
+        background_color: '#0B0F14',
+        display: 'standalone',
+        start_url: '/',
+        scope: '/',
+        icons: [
+          { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/pwa-maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      });
+    });
+
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
