@@ -1,1 +1,36 @@
+name: Deploy to GitHub Pages
 
+on:
+  push:
+    branches: [ "main" ] # با هر پوش به شاخه main اجرا می‌شود
+  workflow_dispatch: # امکان اجرای دستی از تب Actions را فراهم می‌کند
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # مسیر پوشه‌ای که فایل‌های نهایی سایت در آن قرار دارد را وارد کنید
+          # اگر پروژه‌ات بیلد نمی‌خواهد، همین '.' را نگه دارید
+          path: './build'
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
